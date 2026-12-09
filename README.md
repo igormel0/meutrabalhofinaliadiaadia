@@ -58,22 +58,45 @@ Você não precisa instalar nada nem saber programar. Tudo acontece no navegador
 
 ### Minha Tarefa Real
 
-Escolhi o **saneamento, desmembramento de registros agrupados e cruzamento automatizado de planilhas de inventário patrimonial** contra uma base oficial de referência, gerando planilha consolidada com status de conferência e relatórios de auditoria. Essa tarefa vale a pena porque se repete com frequência na rotina administrativa, consome muito tempo quando feita item a item manualmente e exige alta precisão para manter a rastreabilidade e a integridade dos dados.
-
+Escolhi o **saneamento, desmembramento de registros agrupados e cruzamento automatizado de planilhas de inventário patrimonial** contra uma base oficial de referência, gerando planilha consolidada com status de conferência e relatórios de auditoria. Essa tarefa seria extremamente complexa de ser realizada por mim  pois o número de registros é extremamente grande e levaria muito tempo para que conseguisse comparar tudo na mão. Além disso a chance de erro seria enorme.
 ---
 
 ### Meus Atalhos
 
 Adaptei dois modelos do kit (baseados em `01-prompts` e `02-templates/01-bom-prompt.md`) voltados para padronização de dados e comparação entre bases:
 
-* **O que ficou fixo:** a regra de desmembrar itens agrupados em registros unitários mantendo o vínculo com a linha de origem, a classificação explícita de status na comparação, a exigência de sinalizar casos ambíguos para auditoria humana e o formato estruturado de saída.
+* **O que ficou fixo:** a regra de desmembrar itens agrupados em registros unitários mantendo o vínculo com a linha de origem, a classificação explícita de status na comparação, a exigência de sinalizar casos ambíguos para comparação humana e o formato estruturado de saída.
 * **O que muda a cada uso:** os arquivos e colunas específicas de cada lote de levantamento, os critérios/parâmetros de similaridade textual da rodada e o volume de itens processados.
 
 **Primeiro atalho (saneamento e desmembramento de itens agrupados):**
 
 ```text
 Contexto: Tenho uma planilha de levantamento de inventário em que vários itens chegam agrupados na mesma linha ou descrição, com indicação de quantidade ou múltiplos bens no mesmo campo.
-Instrução: Analise os registros fornecidos, desmembre os itens agrupados em registros unitários (um item por linha), preserve a referência ao registro de origem e sinalize qualquer descrição ambígua ou quantidade incerta para auditoria.
+Instrução: Atue como um engenheiro de dados especializado em saneamento de inventário patrimonial. Como a planilha anexa possui mais de 300 linhas, **utilize obrigatoriamente Python (biblioteca `pandas`)** para ler, processar e gerar o arquivo final para download.
+
+Siga rigorosamente estas etapas:
+### Etapa 1: Varredura e Identificação de Candidatos
+Analise a coluna **Descrição** (e a coluna de **Quantidade**, se houver) procurando textos que indiquem múltiplas unidades no mesmo registro (exemplos: iniciados por números como `"10 cadeiras"`, `"05 mesas"`, `"2 armários"`, ou expressões como `"lote com 4..."`).
+**Regra de Exceção (Kits e Conjuntos):** Não desmembre componentes de um mesmo kit funcional (exemplos: `"Computador com teclado e mouse"`, `"CPU + monitor + teclado"`, `"Estação de trabalho completa"`). Se houver múltiplos kits (ex: `"5 computadores com teclado e mouse"`), separe em 5 linhas de `"01 computador com teclado e mouse"`, mantendo os periféricos juntos em cada linha.
+Antes de replicar cegamente com Regex, avalie semanticamente os padrões de descrição encontrados na planilha para garantir que medidas técnicas (ex: `"Mesa 120 cm"`, `"Monitor 24 polegadas"`, `"Cabo 2 metros"`, `"Estabilizador 1000VA"`) **não** sejam confundidas com quantidade de itens.
+
+### Etapa 2: Processamento e Replicação via Python
+
+Para cada linha validada com quantidade $N > 1$:
+
+Replique a linha original **$N$ vezes**, mantendo todos os demais campos originais idênticos (setor, tombamento, estado, localização, etc.).
+Altere a coluna **Descrição** de cada nova linha para o singular (ex: `"10 cadeiras giratórias"` $\rightarrow$ `"01 cadeira giratória"` ou `"Cadeira giratória"`, seguindo o padrão adotado nas linhas unitárias da própria planilha). Se existir uma coluna numérica de quantidade, atualize o valor dela para `1`.
+Mantenha a ordem original das linhas da planilha.
+
+
+### Etapa 3: Entrega e Relatório de Auditoria
+
+Salve o resultado em um novo arquivo Excel (`.xlsx`) e **disponibilize o link para download**.
+Exiba no chat um relatório de validação contendo:
+Total de linhas antes e depois do processamento.
+Uma amostra (tabela com até 10 exemplos) de como as descrições foram convertidas (*Antes $\rightarrow$ Depois*).
+A lista completa das descrições que continham números mas foram **ignoradas/mantidas intactas** por serem identificadas como kits ou medidas técnicas, para minha conferência final.
+
 Objetivo: Preparar os dados levantados para cruzamento item a item sem perder a rastreabilidade da origem.
 Formato: Tabela estruturada com as colunas [Referencia_Origem | Item_Unitario | Quantidade | Status_Triagem | Observacao_Auditoria].
 Limite: Não invente números de patrimônio, códigos, modelos ou quantidades que não estejam explícitos na base de origem.
@@ -108,8 +131,8 @@ Sucesso: Ter um plano validado antes da execução, critérios transparentes de 
 ---
 
 ### O Plano da IA
+<img width="787" height="827" alt="Captura de tela 2026-12-09 204859" src="https://github.com/user-attachments/assets/1c5383b5-b280-43ce-a80b-a5817c3b70ec" />
 
-*(Cole aqui o print do plano gerado pela IA)*
 
 **O que ajustei antes de a IA começar:**
 Antes de autorizar a execução, ajustei o plano para garantir que o desmembramento mantivesse o identificador da linha original em cada item unitário e para que o cruzamento por similaridade textual não aprovasse correspondências automaticamente — separando claramente o que era **confirmado** do que era **sugestão para auditoria humana**.
@@ -117,8 +140,12 @@ Antes de autorizar a execução, ajustei o plano para garantir que o desmembrame
 ---
 
 ### O Resultado
+<img width="1223" height="854" alt="Captura de tela 2026-12-09 204926" src="https://github.com/user-attachments/assets/8a6abd23-5a3e-4811-821f-d7a95475b566" />
 
-*(Cole aqui o print do resultado gerado pela IA — lembre-se de ocultar tombos reais ou dados internos)*
+<img width="844" height="815" alt="Captura de tela 2026-12-09 204945" src="https://github.com/user-attachments/assets/720b7aac-e6fe-467b-a258-cc3ce4af5ba0" />
+
+<img width="884" height="522" alt="Captura de tela 2026-12-09 205017" src="https://github.com/user-attachments/assets/60ceaddb-ff0c-4305-9e28-ecc1d2723fc8" />
+
 
 **Como conferi antes de usar (Pare → Confira → Use):**
 * **Pare:** Evitei aceitar a planilha consolidada apenas pela organização visual ou pelos totais apresentados.
@@ -129,4 +156,4 @@ Antes de autorizar a execução, ajustei o plano para garantir que o desmembrame
 
 ### Como Foi para Você
 
-Aplicar os atalhos e o modelo de delegação transformou uma conferência repetitiva e demorada em um fluxo estruturado, rastreável e muito mais rápido. A IA acelerou o saneamento inicial, o cruzamento das bases e a organização das divergências, enquanto a auditoria dos casos incertos e a responsabilidade pelo resultado final continuaram totalmente sob o meu controle.
+Para mim foi excelente pois facilitou demais o trabalho meu e da comissão de inventário de bens. A planilha tinha 13770 itens. Após a separação o pessoal lançou alguns itens agrupados e ainda consegui separar, sobrando tempo para gerir as coisas, adaptar os trabalhos e procurar os bens físicos.
