@@ -54,7 +54,7 @@ Nada de e-mail, nome de cliente, dado da empresa, senha ou informação pessoal 
 
 ### Minha Tarefa Real
 
-_Qual tarefa da sua semana você escolheu e por que ela vale a pena?_
+_Escolhi a organização, separação e conferência cruzada de planilhas de inventário patrimonial, comparando registros brutos/agrupados com bases de referência para identificar divergências e inconsistências. Essa tarefa vale a pena porque se repete com frequência, consome bastante tempo em conferência manual e exige alta precisão para não gerar erros de cadastro ou contagem. São muitos itens e qualquer erro pode ser complexo de resolver depois._
 
 ### Meus Atalhos
 
@@ -76,7 +76,9 @@ Cole aqui o pedido que você entregou à IA, com objetivo, contexto, recursos, l
 
 ### O Plano da IA
 
-_Cole o print do plano e conte o que você ajustou antes de a IA começar._
+_Cole o print do plano e conte o que você ajustou antes de a IA começar.
+
+Antes de avançar para a execução, ajustei o plano para que a IA não tratasse similaridade de texto como confirmação definitiva e separasse claramente os resultados em confirmados, divergentes e duvidosos/pendentes de checagem humana. Também reforcei que o critério de comparação priorizasse chaves e atributos objetivos antes de qualquer sugestão de aproximação._
 
 ### O Resultado
 
